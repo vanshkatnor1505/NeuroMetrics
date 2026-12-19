@@ -1,0 +1,27 @@
+.toast {
+  position: fixed;
+  top: 100px;
+  right: 24px;
+  z-index: 9999;
+
+  padding: 14px 20px;
+  border-radius: 16px;
+
+  background: rgba(22, 180, 90, 0.95);
+  color: white;
+  font-weight: 700;
+
+  animation: slideIn 0.35s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

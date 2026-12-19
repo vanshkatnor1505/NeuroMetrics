@@ -1,0 +1,107 @@
+.page {
+  min-height: calc(100vh - 90px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+}
+
+.card {
+  width: 100%;
+  max-width: 1000px;
+  padding: 28px;
+  border-radius: 28px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.top {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.top div {
+  flex: 1;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.04);
+  text-align: center;
+}
+
+.top span {
+  color: rgba(255,255,255,0.65);
+}
+
+.top h3 {
+  margin-top: 8px;
+  font-size: 1.8rem;
+}
+
+.center {
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+
+.center h1 {
+  font-size: 3rem;
+}
+
+.center p {
+  font-size: 1.2rem;
+}
+
+.button {
+  border: none;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  color: white;
+  background: linear-gradient(135deg, #5b8cff, #7a5cff);
+}
+
+.arena {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.03);
+  overflow: hidden;
+}
+
+.target {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+
+  background:
+    radial-gradient(circle, white 0 20%, #ff4d4d 21% 45%, white 46% 60%, #ff4d4d 61%);
+}
+
+.target:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+@media (max-width: 700px) {
+  .arena {
+    height: 420px;
+  }
+
+  .target {
+    width: 52px;
+    height: 52px;
+  }
+
+  .center h1 {
+    font-size: 2.3rem;
+  }
+}

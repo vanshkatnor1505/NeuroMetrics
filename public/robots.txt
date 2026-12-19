@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Allow: /public/
+
+# Sitemap
+Sitemap: https://brainbenchmark.netlify.app/sitemap.xml
+
+# Crawl delay
+Crawl-delay: 1
+
+# User agents to allow
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
