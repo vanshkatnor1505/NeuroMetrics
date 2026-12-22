@@ -1,4 +1,5 @@
 import { useRouteError, Link } from "react-router-dom";
+import { WarningCircle } from "@phosphor-icons/react";
 import styles from "../ErrorBoundary/ErrorBoundary.module.css";
 
 function RouteError() {
@@ -8,7 +9,11 @@ function RouteError() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <span className={styles.icon}>⚠</span>
+        <WarningCircle
+          className={styles.icon}
+          weight="light"
+          aria-hidden="true"
+        />
         <h1>Route Error</h1>
         <p>Something went wrong loading this page.</p>
         {import.meta.env.DEV && (
