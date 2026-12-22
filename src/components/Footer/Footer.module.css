@@ -1,6 +1,6 @@
 .footer {
   padding: 28px 20px;
   text-align: center;
-  color: rgba(255,255,255,0.55);
-  border-top: 1px solid rgba(255,255,255,0.06);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
 }
