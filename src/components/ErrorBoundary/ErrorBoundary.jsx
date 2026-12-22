@@ -1,5 +1,6 @@
 import { Component } from "react";
 import { Link } from "react-router-dom";
+import { WarningCircle } from "@phosphor-icons/react";
 import styles from "./ErrorBoundary.module.css";
 
 class ErrorBoundary extends Component {
@@ -21,7 +22,11 @@ class ErrorBoundary extends Component {
       return (
         <div className={styles.page}>
           <div className={styles.card}>
-            <span className={styles.icon}>⚠</span>
+            <WarningCircle
+              className={styles.icon}
+              weight="light"
+              aria-hidden="true"
+            />
             <h1>Something went wrong</h1>
             <p>
               BrainForge hit an unexpected error. Your saved scores are still
