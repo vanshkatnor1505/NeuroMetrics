@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" fill="none">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#C8F464" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#C8F464" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="particles" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.15" fill="#C8F464" fill-opacity=".92"/>
+      <circle cx="5.5" cy="5.5" r=".75" fill="#C8F464" fill-opacity=".5"/>
+    </pattern>
+    <clipPath id="brain">
+      <path d="M211 39c-18-22-52-26-75-11-29-12-61 7-64 35-30-1-47 24-37 51-23 20-20 56 4 72-7 32 17 58 48 57 12 28 45 35 68 20 18 19 42 17 57-1 16 18 40 20 58 1 23 15 56 8 68-20 31 1 55-25 48-57 24-16 27-52 4-72 10-27-7-52-37-51-3-28-35-47-64-35-23-15-57-11-75 11Z"/>
+    </clipPath>
+  </defs>
+  <circle cx="210" cy="150" r="148" fill="url(#glow)"/>
+  <g clip-path="url(#brain)">
+    <path d="M12 12h396v276H12z" fill="#0B0D12"/>
+    <path d="M12 12h396v276H12z" fill="url(#particles)"/>
+    <path d="M211 40c-8 26-7 48 0 66-13 18-13 39 0 55-10 18-9 40 1 57-7 20-6 34-1 52" stroke="#C8F464" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M196 93c-17 2-29 12-36 29m37 15c-20 2-34 15-41 32m51 9c-20 3-32 14-37 29m57-115c17 2 29 12 36 29m-37 15c20 2 34 15 41 32m-51 9c20 3 32 14 37 29" stroke="#C8F464" stroke-opacity=".24" stroke-width="1.5"/>
+  </g>
+  <path d="M211 39c-18-22-52-26-75-11-29-12-61 7-64 35-30-1-47 24-37 51-23 20-20 56 4 72-7 32 17 58 48 57 12 28 45 35 68 20 18 19 42 17 57-1 16 18 40 20 58 1 23 15 56 8 68-20 31 1 55-25 48-57 24-16 27-52 4-72 10-27-7-52-37-51-3-28-35-47-64-35-23-15-57-11-75 11Z" stroke="#C8F464" stroke-opacity=".22" stroke-width="1.5"/>
+</svg>
