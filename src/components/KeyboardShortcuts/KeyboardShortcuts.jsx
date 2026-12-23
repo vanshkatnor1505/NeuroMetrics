@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { X } from "@phosphor-icons/react";
 import styles from "./KeyboardShortcuts.module.css";
 
 const SHORTCUTS = [
@@ -75,7 +76,7 @@ function KeyboardShortcuts() {
         <div className={styles.header}>
           <h2>Keyboard Shortcuts</h2>
           <button type="button" onClick={() => setOpen(false)} aria-label="Close">
-            ✕
+            <X weight="light" aria-hidden="true" />
           </button>
         </div>
         <ul className={styles.list}>
