@@ -7,9 +7,9 @@
   padding: 14px 20px;
   border-radius: 16px;
 
-  background: rgba(22, 180, 90, 0.95);
-  color: white;
-  font-weight: 700;
+  background: rgba(61, 220, 151, 0.95);
+  color: var(--text-primary);
+  font-weight: 600;
 
   animation: slideIn 0.35s ease;
 }
