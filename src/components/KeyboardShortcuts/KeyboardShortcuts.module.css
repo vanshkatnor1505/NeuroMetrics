@@ -15,9 +15,9 @@
   width: min(440px, 100%);
   padding: 28px;
   border-radius: 20px;
-  background: rgba(15, 15, 22, 0.95);
-  border: 1px solid rgba(0, 245, 255, 0.2);
-  box-shadow: 0 0 40px rgba(0, 245, 255, 0.08);
+  background: var(--elevated);
+  border: 1px solid rgba(91, 124, 255, 0.2);
+  box-shadow: 0 0 40px rgba(91, 124, 255, 0.08);
 }
 
 .header {
@@ -30,14 +30,14 @@
 .header h2 {
   font-family: var(--font-display);
   font-size: 1.4rem;
-  letter-spacing: 0.06em;
-  color: var(--neon-cyan);
+  letter-spacing: -0.03em;
+  color: var(--accent);
 }
 
 .header button {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-muted);
   font-size: 1.2rem;
   cursor: pointer;
   padding: 4px 8px;
@@ -55,9 +55,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border);
   font-family: var(--font-body);
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-primary);
 }
 
 .keys {
@@ -70,15 +70,15 @@ kbd {
   font-size: 0.78rem;
   padding: 4px 10px;
   border-radius: 8px;
-  background: rgba(0, 245, 255, 0.1);
-  border: 1px solid rgba(0, 245, 255, 0.25);
-  color: var(--neon-cyan);
+  background: rgba(91, 124, 255, 0.1);
+  border: 1px solid rgba(91, 124, 255, 0.25);
+  color: var(--accent);
 }
 
 .hint {
   margin-top: 18px;
   font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-muted);
   text-align: center;
   font-family: var(--font-mono);
 }
