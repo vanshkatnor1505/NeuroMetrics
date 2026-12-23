@@ -36,7 +36,7 @@ function RadarChart({ values = [], size = 280 }) {
               return `${p.x},${p.y}`;
             }).join(" ")}
             fill="none"
-            stroke="rgba(0, 245, 255, 0.12)"
+            stroke="var(--border)"
             strokeWidth="1"
           />
         ))}
@@ -51,7 +51,7 @@ function RadarChart({ values = [], size = 280 }) {
                 y1={cy}
                 x2={end.x}
                 y2={end.y}
-                stroke="rgba(0, 245, 255, 0.15)"
+                stroke="var(--border)"
                 strokeWidth="1"
               />
               <text
@@ -70,8 +70,8 @@ function RadarChart({ values = [], size = 280 }) {
 
         <polygon
           points={polygon}
-          fill="rgba(0, 245, 255, 0.12)"
-          stroke="#00f5ff"
+          fill="var(--accent-soft)"
+          stroke="var(--accent)"
           strokeWidth="2"
           className={styles.dataPolygon}
         />
