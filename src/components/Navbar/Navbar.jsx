@@ -1,11 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Link } from "react-router-dom";
+import { UserCircle } from "@phosphor-icons/react";
+import { getScores } from "../../utils/scoreStorage";
+import { getRank } from "../../utils/rankSystem";
 import styles from "./Navbar.module.css";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [rank, setRank] = useState(() => getRank(getScores()));
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const updateRank = () => setRank(getRank(getScores()));
+    window.addEventListener("brainforge:score", updateRank);
+    window.addEventListener("brainforge:cleared", updateRank);
+    return () => {
+      window.removeEventListener("brainforge:score", updateRank);
+      window.removeEventListener("brainforge:cleared", updateRank);
+    };
+  }, []);
 
   return (
     <header className={styles.navbar}>
@@ -30,8 +44,14 @@ function Navbar() {
         </nav>
 
         <div className={styles.actions}>
-          <Link to="/tests" className={styles.button} onClick={closeMenu}>
-            Start Now
+          <Link
+            to="/leaderboard"
+            className={styles.profileChip}
+            onClick={closeMenu}
+            aria-label={`View profile, ${rank.name} rank`}
+          >
+            <UserCircle weight="light" aria-hidden="true" />
+            <span>{rank.name}</span>
           </Link>
 
           <button
