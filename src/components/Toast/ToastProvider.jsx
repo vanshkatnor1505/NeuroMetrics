@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { Trophy } from "@phosphor-icons/react";
 import styles from "./ToastProvider.module.css";
 import { useSoundEffects } from "../../utils/soundEffects";
 import { ToastContext } from "./toastContext";
@@ -8,6 +10,8 @@ let toastId = 0;
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const soundEffects = useSoundEffects();
+  const location = useLocation();
+  const isGameRoute = location.pathname.startsWith("/tests/");
 
   const dismiss = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -19,26 +23,27 @@ export function ToastProvider({ children }) {
 
     if (type === "achievement") {
       soundEffects.achievement.unlock();
-    } else if (type === "success") {
+    } else if (type === "success" && !isGameRoute) {
       soundEffects.ui.success();
-    } else if (type === "error") {
+    } else if (type === "error" && !isGameRoute) {
       soundEffects.ui.error();
+    } else if (type === "personalBest") {
+      soundEffects.achievement.personalBest();
     }
 
     setTimeout(() => dismiss(id), duration);
     return id;
-  }, [dismiss, soundEffects]);
+  }, [dismiss, isGameRoute, soundEffects]);
 
   useEffect(() => {
     const onAchievement = (e) => {
       const { label, desc } = e.detail;
-      showToast(`🏆 ${label} — ${desc}`, "achievement", 4000);
+      showToast(`${label} — ${desc}`, "achievement", 4000);
     };
 
     const onScore = (e) => {
       if (e.detail?.isNewBest) {
-        showToast("New personal best!", "success");
-        soundEffects.achievement.personalBest();
+        showToast("New personal best!", "personalBest");
       }
     };
 
@@ -60,7 +65,14 @@ export function ToastProvider({ children }) {
             className={`${styles.toast} ${styles[toast.type]}`}
             role="status"
           >
-            {toast.text}
+            {toast.type === "achievement" && (
+              <Trophy
+                className={styles.toastIcon}
+                weight="light"
+                aria-hidden="true"
+              />
+            )}
+            <span>{toast.text}</span>
           </div>
         ))}
       </div>
