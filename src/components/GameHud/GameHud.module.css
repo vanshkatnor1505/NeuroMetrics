@@ -1,0 +1,40 @@
+.hud {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 0 0 16px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric span {
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.metric strong {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+@media (max-width: 520px) {
+  .hud {
+    gap: 12px;
+  }
+
+  .metric strong {
+    font-size: 0.88rem;
+  }
+}
