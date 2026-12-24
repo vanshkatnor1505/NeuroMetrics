@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import {
+  Fire,
+  Hexagon,
+  TrendDown,
+  TrendUp,
+} from "@phosphor-icons/react";
 import { getScores, getStats } from "../../utils/scoreStorage";
 import { getRank } from "../../utils/rankSystem";
 import { getProgress, getLevelProgress } from "../../utils/progressSystem";
@@ -26,9 +32,11 @@ function Leaderboard() {
     };
     window.addEventListener("brainforge:score", onUpdate);
     window.addEventListener("brainforge:cleared", onUpdate);
+    window.addEventListener("brainforge:progress", onUpdate);
     return () => {
       window.removeEventListener("brainforge:score", onUpdate);
       window.removeEventListener("brainforge:cleared", onUpdate);
+      window.removeEventListener("brainforge:progress", onUpdate);
     };
   }, []);
 
@@ -54,7 +62,9 @@ function Leaderboard() {
             animate={{ rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
           />
-          <span className={styles.badgeInner}>⬡</span>
+          <span className={styles.badgeInner}>
+            <Hexagon weight="light" aria-hidden="true" />
+          </span>
         </div>
         <p>Your Rank</p>
         <motion.h2
@@ -94,7 +104,10 @@ function Leaderboard() {
         </div>
         <div>
           <p>Streak</p>
-          <h3>{progress.streak} 🔥</h3>
+          <h3 className={styles.streakValue}>
+            {progress.streak}
+            <Fire weight="light" aria-hidden="true" />
+          </h3>
         </div>
         <div>
           <p>Sessions</p>
@@ -124,18 +137,26 @@ function Leaderboard() {
           const gameStats = stats.games?.[game.key];
           const trend = getAccuracyTrend(gameStats);
           const attempts = gameStats?.attempts ?? 0;
+          const Icon = game.icon;
 
           return (
             <div key={game.key} className={styles.card}>
-              <span>{game.icon} {game.title}</span>
+              <span className={styles.gameLabel}>
+                <Icon weight="light" aria-hidden="true" />
+                {game.title}
+              </span>
               <h3>{formatBestScore(game.key, scores[game.key]) ?? "--"}</h3>
               <div className={styles.meta}>
                 <small>{attempts} attempts</small>
                 {trend && (
                   <small className={styles[trend.direction]}>
                     Accuracy {trend.recentAvg}%
-                    {trend.direction === "up" && " ↑"}
-                    {trend.direction === "down" && " ↓"}
+                    {trend.direction === "up" && (
+                      <TrendUp weight="light" aria-hidden="true" />
+                    )}
+                    {trend.direction === "down" && (
+                      <TrendDown weight="light" aria-hidden="true" />
+                    )}
                   </small>
                 )}
               </div>
