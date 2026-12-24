@@ -16,9 +16,9 @@
   display: inline-block;
   padding: 10px 18px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #9bb0ff;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: #7791ff;
   font-size: 0.9rem;
   margin-bottom: 24px;
 }
@@ -26,14 +26,14 @@
 .title {
   font-size: clamp(2.7rem, 8vw, 5.5rem);
   line-height: 1.05;
-  font-weight: 800;
+  font-weight: 600;
   margin-bottom: 20px;
 }
 
 .subtitle {
   max-width: 720px;
   margin: auto;
-  color: rgba(255,255,255,0.72);
+  color: var(--text-primary);
   font-size: 1.15rem;
   line-height: 1.7;
 }
@@ -50,26 +50,26 @@
 .secondaryBtn {
   padding: 15px 26px;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
   transition: 0.3s ease;
 }
 
 .primaryBtn {
-  background: linear-gradient(135deg, #5b8cff, #7a5cff);
+  background: linear-gradient(135deg, #5b7cff, #7791ff);
 }
 
 .primaryBtn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(91,140,255,0.35);
+  box-shadow: 0 12px 28px rgba(91, 124, 255,0.35);
 }
 
 .secondaryBtn {
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .secondaryBtn:hover {
-  background: rgba(255,255,255,0.08);
+  background: var(--elevated);
 }
 
 .stats {
@@ -82,8 +82,8 @@
 .stats div {
   padding: 24px;
   border-radius: 22px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .stats h3 {
@@ -92,7 +92,7 @@
 }
 
 .stats span {
-  color: rgba(255,255,255,0.65);
+  color: var(--text-muted);
 }
 
 /* SECTION */
@@ -116,20 +116,26 @@
 .card {
   padding: 28px;
   border-radius: 24px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--surface);
+  border: 1px solid var(--border);
   transition: 0.3s ease;
 }
 
 .card:hover {
   transform: translateY(-8px) scale(1.02);
-  background: rgba(255,255,255,0.07);
+  background: var(--elevated);
 } 
 
 .icon {
-  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
   display: block;
   margin-bottom: 18px;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 .card h3 {
@@ -137,10 +143,294 @@
 }
 
 .card p {
-  color: rgba(255,255,255,0.68);
+  color: var(--text-primary);
   line-height: 1.6;
 }
 
+.page {
+  width: min(100% - 48px, 1240px);
+  min-height: auto;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 88px) 0 72px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 90px);
+  max-width: none;
+  min-height: 430px;
+  padding: 0 0 68px;
+  text-align: left;
+}
+
+.heroCopy {
+  max-width: 650px;
+}
+
+.badge,
+.stats {
+  display: none;
+}
+
+.title {
+  max-width: 670px;
+  margin: 0 0 22px;
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.subtitle {
+  max-width: 500px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.actions {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 24px;
+  margin-top: 30px;
+}
+
+.primaryBtn {
+  padding: 14px 22px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.primaryBtn:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 12px 32px rgba(91, 124, 255, 0.2);
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.secondaryBtn:hover {
+  color: var(--accent);
+}
+
+.secondaryBtn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.brainVisual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: min(40vw, 460px);
+  min-height: 340px;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(200, 244, 100, 0.08), transparent 68%),
+    var(--background);
+}
+
+.brainStatic {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(180px, auto));
+  gap: 16px;
+}
+
+.widget,
+.challengeCard {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.challengeCard {
+  grid-column: span 2;
+  grid-row: span 2;
+  min-height: 380px;
+  margin: 0;
+  padding: 30px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(91, 124, 255, 0.1), transparent 50%),
+    var(--surface);
+}
+
+.bento .challengeCard {
+  margin-bottom: 0;
+}
+
+.streakCard {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.rankCard {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.widget {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+}
+
+.widgetLabel {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.widgetValue {
+  margin: 14px 0 4px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.widgetNote {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.rankCard .widgetValue {
+  font-size: clamp(1.7rem, 2.8vw, 2.8rem);
+}
+
+.rankCard:hover {
+  border-color: rgba(91, 124, 255, 0.35);
+}
+
+.radarCard {
+  grid-column: 3 / span 2;
+  grid-row: 2;
+  align-items: stretch;
+  padding: 20px 24px 8px;
+}
+
+.radarHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.overall {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.radarCard :global(svg) {
+  max-height: 190px;
+}
+
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr 0.75fr;
+    min-height: 360px;
+  }
+
+  .brainVisual {
+    height: min(48vw, 340px);
+    min-height: 280px;
+  }
+
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(160px, auto));
+  }
+
+  .challengeCard {
+    grid-column: span 2;
+    grid-row: auto;
+    min-height: 280px;
+  }
+
+  .streakCard,
+  .rankCard {
+    grid-column: span 1;
+    grid-row: auto;
+  }
+
+  .radarCard {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    width: min(100% - 36px, 1240px);
+    padding-top: 42px;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 38px;
+  }
+
+  .brainVisual {
+    align-self: center;
+    width: min(100%, 340px);
+    height: 260px;
+    min-height: 260px;
+    margin-top: -12px;
+  }
+
+  .bento {
+    gap: 10px;
+  }
+
+  .challengeCard {
+    padding: 22px;
+  }
+
+  .widget {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brainVisual {
+    background: var(--background);
+  }
+}
 /* RESPONSIVE */
 
 @media (max-width: 992px) {
@@ -156,10 +446,6 @@
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr;
-  }
-
-  .title {
-    font-size: 2.6rem;
   }
 
   .subtitle {
