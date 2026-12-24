@@ -15,37 +15,52 @@
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.92rem;
-  color: white;
+  color: var(--text-primary);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   animation: slideIn 0.35s ease;
   max-width: 340px;
 }
 
 .success {
-  background: rgba(0, 245, 255, 0.15);
-  border-color: rgba(0, 245, 255, 0.35);
-  color: #b8ffff;
+  background: rgba(61, 220, 151, 0.15);
+  border-color: rgba(61, 220, 151, 0.35);
+  color: var(--success);
+}
+
+.personalBest {
+  background: rgba(61, 220, 151, 0.18);
+  border-color: rgba(61, 220, 151, 0.45);
+  color: var(--success);
 }
 
 .error {
-  background: rgba(255, 77, 109, 0.18);
-  border-color: rgba(255, 77, 109, 0.4);
-  color: #ffb8c8;
+  background: rgba(255, 93, 108, 0.18);
+  border-color: rgba(255, 93, 108, 0.4);
+  color: var(--error);
 }
 
 .info {
-  background: rgba(122, 92, 255, 0.18);
-  border-color: rgba(122, 92, 255, 0.4);
-  color: #d4c8ff;
+  background: rgba(119, 145, 255, 0.18);
+  border-color: rgba(119, 145, 255, 0.4);
+  color: #eef1f7;
 }
 
 .achievement {
-  background: linear-gradient(135deg, rgba(255, 213, 74, 0.2), rgba(255, 107, 203, 0.2));
-  border-color: rgba(255, 213, 74, 0.45);
-  color: #ffe9a0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, rgba(91, 124, 255, 0.2), rgba(119, 145, 255, 0.2));
+  border-color: rgba(91, 124, 255, 0.45);
+  color: #7791ff;
   animation: slideIn 0.35s ease, glow 2s ease infinite;
+}
+
+.toastIcon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
 }
 
 @keyframes slideIn {
@@ -60,8 +75,8 @@
 }
 
 @keyframes glow {
-  0%, 100% { box-shadow: 0 0 12px rgba(255, 213, 74, 0.2); }
-  50% { box-shadow: 0 0 24px rgba(255, 213, 74, 0.45); }
+  0%, 100% { box-shadow: 0 0 12px rgba(91, 124, 255, 0.2); }
+  50% { box-shadow: 0 0 24px rgba(91, 124, 255, 0.45); }
 }
 
 @media (max-width: 640px) {
