@@ -4,6 +4,8 @@ import { useToast } from "../../components/Toast/useToast";
 import { addXP } from "../../utils/progressSystem";
 import { submitScore } from "../../utils/scoreStorage";
 import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -57,6 +59,7 @@ function MathSpeed() {
   const [input, setInput] = useState("");
 
   const [score, setScore] = useState(0);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
   const [level, setLevel] = useState(1);
   const [streak, setStreak] = useState(0);
   const [timeLeft, setTimeLeft] = useState(10);
@@ -92,6 +95,7 @@ function MathSpeed() {
   const startGame = () => {
     clearInterval(intervalRef.current);
     soundEffects.game.start();
+    setIsPersonalBest(false);
 
     setScore(0);
     setLevel(1);
@@ -105,7 +109,8 @@ function MathSpeed() {
     clearInterval(intervalRef.current);
 
     saveBest(score);
-    submitScore("mathSpeed", score, "max");
+    const submission = submitScore("mathSpeed", score, "max");
+    setIsPersonalBest(submission.isNewBest);
 
     addXP(15 + Math.floor(score / 2));
 
@@ -141,7 +146,7 @@ function MathSpeed() {
       nextQuestion(newLevel);
     } else {
       soundEffects.game.incorrect();
-      showToast("Wrong!");
+      showToast("Wrong!", "error");
       endGame();
     }
   };
@@ -170,24 +175,23 @@ function MathSpeed() {
 
   return (
     <div className={styles.page}>
+      {phase === "over" ? (
+        <GameResults
+          gameKey="mathSpeed"
+          score={score}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* TOP */}
-        <div className={styles.top}>
-          <div>
-            <span>Score</span>
-            <h3>{score}</h3>
-          </div>
-
-          <div>
-            <span>Level</span>
-            <h3>{level}</h3>
-          </div>
-
-          <div>
-            <span>Best</span>
-            <h3>{best}</h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Score", value: score },
+            { label: "Level", value: level },
+            { label: "Time", value: `${timeLeft}s` },
+          ]}
+        />
 
         {/* IDLE */}
         {phase === "idle" && (
@@ -225,19 +229,8 @@ function MathSpeed() {
           </div>
         )}
 
-        {/* GAME OVER */}
-        {phase === "over" && (
-          <div className={styles.center}>
-            <h1>Game Over</h1>
-
-            <p>Your Score: {score}</p>
-
-            <button className={styles.button} onClick={startGame}>
-              Play Again
-            </button>
-          </div>
-        )}
       </div>
+      )}
     </div>
   );
 }
