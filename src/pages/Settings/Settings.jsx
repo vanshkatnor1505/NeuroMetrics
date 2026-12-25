@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { getSettings, saveSettings, playSound } from "../../utils/settingsStorage";
+import { getSettings, saveSettings } from "../../utils/settingsStorage";
 import { clearAllData } from "../../utils/scoreStorage";
 import { ACHIEVEMENTS, getUnlockedAchievements } from "../../utils/achievements";
 import { useToast } from "../../components/Toast/useToast";
+import { LockKey, Trophy } from "@phosphor-icons/react";
 import styles from "./Settings.module.css";
 
 function Settings() {
@@ -16,16 +17,14 @@ function Settings() {
     return () => window.removeEventListener("brainforge:settings", handler);
   }, []);
 
-  const update = (partial) => {
+  const update = (partial, notify = true) => {
     const next = saveSettings(partial);
     setSettings(next);
-    showToast("Settings saved", "info");
+    if (notify) showToast("Settings saved", "info");
   };
 
-  const handleSoundToggle = () => {
-    const next = !settings.soundEnabled;
-    update({ soundEnabled: next });
-    if (next) playSound("success");
+  const handleToggle = (setting) => {
+    update({ [setting]: !settings[setting] });
   };
 
   const handleClearData = () => {
@@ -49,14 +48,55 @@ function Settings() {
 
         <div className={styles.row}>
           <div>
-            <h3>Sound Effects</h3>
-            <p>Play audio feedback on scores and achievements</p>
+            <h3>Master volume</h3>
+            <p>Set the overall sound level</p>
+          </div>
+          <label className={styles.volumeControl}>
+            <span className={styles.volumeValue}>
+              {Math.round(settings.masterVolume * 100)}%
+            </span>
+            <input
+              className={styles.volumeSlider}
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={settings.masterVolume}
+              onChange={(event) =>
+                update({ masterVolume: Number(event.target.value) }, false)
+              }
+              aria-label="Master volume"
+            />
+          </label>
+        </div>
+
+        <div className={styles.row}>
+          <div>
+            <h3>UI sounds</h3>
+            <p>Button clicks and interface feedback</p>
           </div>
           <button
             type="button"
-            className={`${styles.toggle} ${settings.soundEnabled ? styles.on : ""}`}
-            onClick={handleSoundToggle}
-            aria-pressed={settings.soundEnabled}
+            className={`${styles.toggle} ${settings.uiSoundsEnabled ? styles.on : ""}`}
+            onClick={() => handleToggle("uiSoundsEnabled")}
+            aria-label="Toggle UI sounds"
+            aria-pressed={settings.uiSoundsEnabled}
+          >
+            <span className={styles.knob} />
+          </button>
+        </div>
+
+        <div className={styles.row}>
+          <div>
+            <h3>Game sounds</h3>
+            <p>Gameplay, memory notes, and results</p>
+          </div>
+          <button
+            type="button"
+            className={`${styles.toggle} ${settings.gameSoundsEnabled ? styles.on : ""}`}
+            onClick={() => handleToggle("gameSoundsEnabled")}
+            aria-label="Toggle game sounds"
+            aria-pressed={settings.gameSoundsEnabled}
           >
             <span className={styles.knob} />
           </button>
@@ -85,20 +125,25 @@ function Settings() {
       <section className={styles.section}>
         <h2>Achievements</h2>
         <div className={styles.achievements}>
-          {ACHIEVEMENTS.map((a) => (
-            <div
-              key={a.id}
-              className={`${styles.achievement} ${unlocked.includes(a.id) ? styles.unlocked : ""}`}
-            >
-              <span className={styles.achIcon}>
-                {unlocked.includes(a.id) ? "🏆" : "🔒"}
-              </span>
-              <div>
-                <h4>{a.label}</h4>
-                <p>{a.desc}</p>
+          {ACHIEVEMENTS.map((a) => {
+            const isUnlocked = unlocked.includes(a.id);
+            const Icon = isUnlocked ? Trophy : LockKey;
+
+            return (
+              <div
+                key={a.id}
+                className={`${styles.achievement} ${isUnlocked ? styles.unlocked : ""}`}
+              >
+                <span className={styles.achIcon}>
+                  <Icon weight="light" aria-hidden="true" />
+                </span>
+                <div>
+                  <h4>{a.label}</h4>
+                  <p>{a.desc}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
