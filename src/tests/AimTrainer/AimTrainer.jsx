@@ -8,6 +8,8 @@ import {
 import { addXP } from "../../utils/progressSystem";
 import { useToast } from "../../components/Toast/useToast";
 import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 function AimTrainer() {
   const timerRef = useRef(null);
@@ -26,7 +28,7 @@ function AimTrainer() {
   const [score, setScore] = useState(0);
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
-  const [combo, setCombo] = useState(0);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
 
   const [target, setTarget] = useState({
     top: 35,
@@ -80,7 +82,10 @@ function AimTrainer() {
         ? 100
         : Math.round((hitsRef.current / (hitsRef.current + missesRef.current)) * 100);
 
-    submitScore("aimTrainer", scoreRef.current, { accuracy: finalAccuracy });
+    const submission = submitScore("aimTrainer", scoreRef.current, {
+      accuracy: finalAccuracy,
+    });
+    setIsPersonalBest(submission.isNewBest);
 
     addXP(18 + Math.floor(scoreRef.current / 5));
 
@@ -100,11 +105,11 @@ function AimTrainer() {
 
     setStarted(true);
     setFinished(false);
+    setIsPersonalBest(false);
 
     setScore(0);
     setHits(0);
     setMisses(0);
-    setCombo(0);
     setTimeLeft(30);
 
     scoreRef.current = 0;
@@ -143,7 +148,6 @@ function AimTrainer() {
 
     setScore((prev) => prev + gain);
     setHits((prev) => prev + 1);
-    setCombo(newCombo);
 
     spawnTarget();
   };
@@ -156,34 +160,27 @@ function AimTrainer() {
     comboRef.current = 0;
 
     setMisses((prev) => prev + 1);
-    setCombo(0);
   };
 
   return (
     <div className={styles.page}>
+      {finished ? (
+        <GameResults
+          gameKey="aimTrainer"
+          score={score}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* TOP STATS */}
-        <div className={styles.top}>
-          <div>
-            <span>Time</span>
-            <h3>{timeLeft}s</h3>
-          </div>
-
-          <div>
-            <span>Score</span>
-            <h3>{score}</h3>
-          </div>
-
-          <div>
-            <span>Accuracy</span>
-            <h3>{accuracy}%</h3>
-          </div>
-
-          <div>
-            <span>Combo</span>
-            <h3>x{combo}</h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Time", value: `${timeLeft}s` },
+            { label: "Score", value: score },
+            { label: "Accuracy", value: `${accuracy}%` },
+          ]}
+        />
 
         {/* START SCREEN */}
         {!started && !finished && (
@@ -193,22 +190,6 @@ function AimTrainer() {
 
             <button className={styles.button} onClick={startGame}>
               Start Game
-            </button>
-          </div>
-        )}
-
-        {/* GAME OVER */}
-        {finished && (
-          <div className={styles.center}>
-            <h1>Finished</h1>
-
-            <p>Score: {score}</p>
-            <p>Hits: {hits}</p>
-            <p>Misses: {misses}</p>
-            <p>Accuracy: {accuracy}%</p>
-
-            <button className={styles.button} onClick={startGame}>
-              Play Again
             </button>
           </div>
         )}
@@ -234,6 +215,7 @@ function AimTrainer() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
