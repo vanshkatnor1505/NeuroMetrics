@@ -30,27 +30,28 @@
 }
 
 .card h2 {
+  font-family: var(--font-mono);
   font-size: clamp(2rem, 7vw, 5rem);
   margin-bottom: 18px;
 }
 
 .card p {
-  color: rgba(255,255,255,0.8);
+  color: var(--text-primary);
 }
 
 .idle,
 .done,
 .failed {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .waiting {
-  background: #d43f3f;
+  background: #ff5d6c;
 }
 
 .ready {
-  background: #19b35a;
+  background: #3ddc97;
 }
 
 .button {
@@ -58,10 +59,10 @@
   border: none;
   padding: 14px 28px;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  color: white;
-  background: linear-gradient(135deg, #5b8cff, #7a5cff);
+  color: var(--text-on-accent);
+  background: linear-gradient(135deg, #5b7cff, #7791ff);
 }
 
 .button:hover {
