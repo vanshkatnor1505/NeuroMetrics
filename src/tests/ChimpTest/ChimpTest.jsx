@@ -4,6 +4,8 @@ import { useToast } from "../../components/Toast/useToast";
 import { addXP } from "../../utils/progressSystem";
 import { submitScore } from "../../utils/scoreStorage";
 import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 function shuffle(arr) {
   return [...arr].sort(() => Math.random() - 0.5);
@@ -27,6 +29,7 @@ function generateGrid(size, count) {
 function ChimpTest() {
   const [phase, setPhase] = useState("idle"); // idle | preview | playing | fail
   const [level, setLevel] = useState(1);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
   const [gridSize, setGridSize] = useState(4);
 
   const [grid, setGrid] = useState([]);
@@ -54,7 +57,6 @@ function ChimpTest() {
   };
 
   const startRound = (lvl) => {
-    soundEffects.game.start();
     const size = lvl < 4 ? 4 : lvl < 8 ? 5 : 6;
 
     const count = Math.min(4 + Math.floor(lvl / 2), size * size);
@@ -76,6 +78,8 @@ function ChimpTest() {
   };
 
   const startGame = () => {
+    soundEffects.game.start();
+    setIsPersonalBest(false);
     setLevel(1);
     startRound(1);
   };
@@ -90,13 +94,15 @@ function ChimpTest() {
       setPhase("fail");
 
       saveBest(level);
-      submitScore("chimpTest", level, "max");
+      const submission = submitScore("chimpTest", level, "max");
+      setIsPersonalBest(submission.isNewBest);
 
-      showToast("Wrong order!");
+      showToast("Wrong order!", "error");
       return;
     }
 
-    soundEffects.tile.activate(value);
+    soundEffects.tile.activate(index, gridSize);
+    soundEffects.game.correct();
     const nextExpected = expected + 1;
     setExpected(nextExpected);
 
@@ -118,33 +124,25 @@ function ChimpTest() {
     }
   };
 
-  const reset = () => {
-    setLevel(1);
-    setGrid([]);
-    setExpected(1);
-    setPhase("idle");
-  };
-
   return (
     <div className={styles.page}>
+      {phase === "fail" ? (
+        <GameResults
+          gameKey="chimpTest"
+          score={level}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* TOP STATS */}
-        <div className={styles.top}>
-          <div>
-            <span>Level</span>
-            <h3>{level}</h3>
-          </div>
-
-          <div>
-            <span>Next</span>
-            <h3>{expected}</h3>
-          </div>
-
-          <div>
-            <span>Best</span>
-            <h3>{best}</h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Level", value: level },
+            { label: "Next", value: expected },
+            { label: "Best", value: best },
+          ]}
+        />
 
         {/* IDLE */}
         {phase === "idle" && (
@@ -152,24 +150,11 @@ function ChimpTest() {
             <h1>Chimp Test</h1>
             <p>
               Memorize numbers in order. They disappear quickly.
-              Tap them from 1 → highest.
+              Tap them from 1 through the highest number.
             </p>
 
             <button className={styles.button} onClick={startGame}>
               Start Game
-            </button>
-          </div>
-        )}
-
-        {/* FAIL */}
-        {phase === "fail" && (
-          <div className={styles.center}>
-            <h1>Game Over</h1>
-
-            <p>Reached Level: {level}</p>
-
-            <button className={styles.button} onClick={reset}>
-              Play Again
             </button>
           </div>
         )}
@@ -201,6 +186,7 @@ function ChimpTest() {
           </p>
         )}
       </div>
+      )}
     </div>
   );
 }
