@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./ReactionTime.module.css";
-import { submitScore } from "../../utils/scoreStorage";
+import { getScores, submitScore } from "../../utils/scoreStorage";
 import {
   getDailyChallenge,
   completeChallenge,
@@ -8,11 +8,15 @@ import {
 import { addXP } from "../../utils/progressSystem";
 import { useToast } from "../../components/Toast/useToast";
 import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 function ReactionTime() {
   const [phase, setPhase] = useState("idle"); // idle | waiting | ready | done | failed
   const [message, setMessage] = useState("Click Start to begin");
   const [result, setResult] = useState(null);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
+  const [best, setBest] = useState(() => getScores().reactionTime);
   const { showToast } = useToast();
   const soundEffects = useSoundEffects();
 
@@ -40,13 +44,14 @@ function ReactionTime() {
     setPhase("waiting");
     setMessage("Wait for green...");
     setResult(null);
+    setIsPersonalBest(false);
 
     const delay = Math.floor(Math.random() * 2500) + 1200;
 
     timeoutRef.current = setTimeout(() => {
       setPhase("ready");
       setMessage("CLICK!");
-      soundEffects.game.correct();
+      soundEffects.timer.finalSecond();
 
       // high-precision timestamp start (no RAF needed)
       startTimeRef.current = performance.now();
@@ -60,17 +65,19 @@ function ReactionTime() {
     setPhase("done");
     setMessage("Your Reaction Time");
 
-    submitScore("reactionTime", reaction, "min");
+    const submission = submitScore("reactionTime", reaction, "min");
+    setIsPersonalBest(submission.isNewBest);
+    if (submission.isNewBest) setBest(reaction);
     addXP(15);
 
     const challenge = getDailyChallenge();
 
     if (challenge.game === "reaction" && reaction <= challenge.target) {
       completeChallenge();
-      soundEffects.achievement.dailyChallenge();
+      if (!submission.isNewBest) soundEffects.achievement.dailyChallenge();
       showToast("Daily Challenge Complete! +XP Bonus");
     } else {
-      soundEffects.game.complete();
+      if (!submission.isNewBest) soundEffects.game.complete();
       showToast("Score Saved!");
     }
   };
@@ -80,7 +87,7 @@ function ReactionTime() {
     soundEffects.game.incorrect();
     setPhase("failed");
     setMessage("Too early! Click to retry");
-    showToast("Too early!");
+    showToast("Too early!", "error");
   };
 
   const handlePress = (e) => {
@@ -118,28 +125,40 @@ function ReactionTime() {
 
   return (
     <div className={styles.page}>
-      <div
-        className={`${styles.card} ${styles[phase]}`}
-        onPointerDown={handlePress}
-        role="button"
-        tabIndex={0}
-        style={{
-          userSelect: "none",
-          touchAction: "manipulation",
-          WebkitTapHighlightColor: "transparent",
-          cursor: "pointer",
-        }}
-      >
-        <h1>{message}</h1>
-
-        {result !== null && <h2>{result} ms</h2>}
-
-        {phase === "idle" && <p>Tap anywhere to start</p>}
-        {phase === "waiting" && <p>Wait for green signal...</p>}
-        {phase === "ready" && <p>Tap NOW</p>}
-        {phase === "done" && <p>Tap anywhere to retry</p>}
-        {phase === "failed" && <p>Tap anywhere to retry</p>}
-      </div>
+      {phase === "done" ? (
+        <GameResults
+          gameKey="reactionTime"
+          score={result}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
+        <div
+          className={`${styles.card} ${styles[phase]}`}
+          onPointerDown={handlePress}
+          role="button"
+          tabIndex={0}
+          style={{
+            userSelect: "none",
+            touchAction: "manipulation",
+            WebkitTapHighlightColor: "transparent",
+            cursor: "pointer",
+          }}
+        >
+          <GameHud
+            metrics={[
+              { label: "Best", value: best == null ? "--" : `${best} ms` },
+              { label: "State", value: phase },
+              { label: "Timer", value: phase === "ready" ? "LIVE" : "--" },
+            ]}
+          />
+          <h1>{message}</h1>
+          {phase === "idle" && <p>Tap anywhere to start</p>}
+          {phase === "waiting" && <p>Wait for green signal...</p>}
+          {phase === "ready" && <p>Tap NOW</p>}
+          {phase === "failed" && <p>Too early. Tap anywhere to retry</p>}
+        </div>
+      )}
     </div>
   );
 }
