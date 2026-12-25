@@ -3,6 +3,9 @@ import styles from "./NumberMemory.module.css";
 import { addXP } from "../../utils/progressSystem";
 import { useToast } from "../../components/Toast/useToast";
 import { submitScore } from "../../utils/scoreStorage";
+import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 function NumberMemory() {
   const inputRef = useRef(null);
@@ -12,7 +15,9 @@ function NumberMemory() {
   const [level, setLevel] = useState(1);
   const [number, setNumber] = useState("");
   const [input, setInput] = useState("");
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
   const { showToast } = useToast();
+  const soundEffects = useSoundEffects();
 
   const [best, setBest] = useState(
     Number(localStorage.getItem("number_memory_best")) || 1
@@ -71,6 +76,8 @@ function NumberMemory() {
   };
 
   const startGame = () => {
+    soundEffects.game.start();
+    setIsPersonalBest(false);
     setLevel(1);
     startRound(1);
   };
@@ -79,6 +86,7 @@ function NumberMemory() {
     if (phase !== "typing") return;
 
     if (input.trim() === number) {
+      soundEffects.game.correct();
       const nextLevel = level + 1;
 
       setLevel(nextLevel);
@@ -91,12 +99,14 @@ function NumberMemory() {
         startRound(nextLevel);
       }, 800);
     } else {
+      soundEffects.game.incorrect();
       // SAVE SCORE PROPERLY
       saveBest(level);
-      submitScore("numberMemory", level, "max");
+      const submission = submitScore("numberMemory", level, "max");
+      setIsPersonalBest(submission.isNewBest);
 
       setPhase("failed");
-      showToast("Wrong number!");
+      showToast("Wrong number!", "error");
     }
   };
 
@@ -108,24 +118,24 @@ function NumberMemory() {
 
   return (
     <div className={styles.page}>
+      {phase === "failed" ? (
+        <GameResults
+          gameKey="numberMemory"
+          score={level}
+          unit="level"
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* TOP */}
-        <div className={styles.top}>
-          <div>
-            <span>Level</span>
-            <h3>{level}</h3>
-          </div>
-
-          <div>
-            <span>Digits</span>
-            <h3>{level + 2}</h3>
-          </div>
-
-          <div>
-            <span>Best</span>
-            <h3>{best}</h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Level", value: level },
+            { label: "Digits", value: level + 2 },
+            { label: "Best", value: best },
+          ]}
+        />
 
         {/* IDLE */}
         {phase === "idle" && (
@@ -173,23 +183,8 @@ function NumberMemory() {
           </div>
         )}
 
-        {/* FAILED */}
-        {phase === "failed" && (
-          <div className={styles.center}>
-            <h1>Game Over</h1>
-
-            <p>
-              Correct Number: <strong>{number}</strong>
-            </p>
-
-            <p>You reached Level {level}</p>
-
-            <button className={styles.button} onClick={startGame}>
-              Play Again
-            </button>
-          </div>
-        )}
       </div>
+      )}
     </div>
   );
 }
