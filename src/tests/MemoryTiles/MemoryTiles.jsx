@@ -4,6 +4,8 @@ import { useToast } from "../../components/Toast/useToast";
 import { addXP } from "../../utils/progressSystem";
 import { submitScore } from "../../utils/scoreStorage";
 import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 const GRID_SIZE = 4;
 
@@ -18,6 +20,7 @@ function sleep(ms) {
 function MemoryTiles() {
   const [phase, setPhase] = useState("idle"); // idle | showing | input | fail
   const [level, setLevel] = useState(1);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
   const [sequence, setSequence] = useState([]);
   const [userIndex, setUserIndex] = useState(0);
 
@@ -55,7 +58,7 @@ function MemoryTiles() {
 
     for (let i = 0; i < seq.length; i++) {
       setActiveTile(seq[i]);
-      soundEffects.tile.activate(seq[i]);
+      soundEffects.tile.activate(seq[i], GRID_SIZE);
       await sleep(baseDelay);
       setActiveTile(null);
       await sleep(120);
@@ -74,6 +77,7 @@ function MemoryTiles() {
 
   const startGame = async () => {
     soundEffects.game.start();
+    setIsPersonalBest(false);
     setLevel(1);
     await startLevel(1);
   };
@@ -88,16 +92,17 @@ function MemoryTiles() {
 
     const expected = sequence[userIndex];
 
-    soundEffects.tile.activate(index);
+    soundEffects.tile.activate(index, GRID_SIZE);
 
     if (index !== expected) {
       soundEffects.game.fail();
       setPhase("fail");
 
       saveBest(level);
-      submitScore("memoryTiles", level, "max");
+      const submission = submitScore("memoryTiles", level, "max");
+      setIsPersonalBest(submission.isNewBest);
 
-      showToast("Wrong tile!");
+      showToast("Wrong tile!", "error");
       return;
     }
 
@@ -119,36 +124,25 @@ function MemoryTiles() {
     }
   };
 
-  const resetGame = () => {
-    setPhase("idle");
-    setLevel(1);
-    setSequence([]);
-    setUserIndex(0);
-    setActiveTile(null);
-  };
-
   return (
     <div className={styles.page}>
+      {phase === "fail" ? (
+        <GameResults
+          gameKey="memoryTiles"
+          score={level}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* TOP */}
-        <div className={styles.top}>
-          <div>
-            <span>Level</span>
-            <h3>{level}</h3>
-          </div>
-
-          <div>
-            <span>Best</span>
-            <h3>{best}</h3>
-          </div>
-
-          <div>
-            <span>Progress</span>
-            <h3>
-              {userIndex}/{sequence.length}
-            </h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Level", value: level },
+            { label: "Best", value: best },
+            { label: "Progress", value: `${userIndex}/${sequence.length}` },
+          ]}
+        />
 
         {/* IDLE */}
         {phase === "idle" && (
@@ -164,18 +158,6 @@ function MemoryTiles() {
           </div>
         )}
 
-        {/* FAIL */}
-        {phase === "fail" && (
-          <div className={styles.center}>
-            <h1>Game Over</h1>
-            <p>Level Reached: {level}</p>
-
-            <button className={styles.button} onClick={resetGame}>
-              Play Again
-            </button>
-          </div>
-        )}
-
         {/* GRID */}
         {(phase === "showing" || phase === "input") && (
           <div className={styles.grid}>
@@ -187,7 +169,10 @@ function MemoryTiles() {
                   className={`${styles.tile} ${
                     activeTile === i ? styles.active : ""
                   }`}
-                />
+                >
+                  <span className={styles.tileFront} aria-hidden="true" />
+                  <span className={styles.tileBack} aria-hidden="true" />
+                </button>
               )
             )}
           </div>
@@ -200,6 +185,7 @@ function MemoryTiles() {
           </p>
         )}
       </div>
+      )}
     </div>
   );
 }
