@@ -4,8 +4,11 @@ import { useToast } from "../../components/Toast/useToast";
 import { addXP } from "../../utils/progressSystem";
 import { submitScore } from "../../utils/scoreStorage";
 import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 const GRID_SIZE = 9;
+const GRID_COLUMNS = 3;
 
 function getRandomIndex() {
   return Math.floor(Math.random() * GRID_SIZE);
@@ -17,6 +20,7 @@ function SequenceMemory() {
   const [userInput, setUserInput] = useState([]);
   const [activeIndex, setActiveIndex] = useState(null);
   const [level, setLevel] = useState(0);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
 
   const [best, setBest] = useState(
     Number(localStorage.getItem("sequence_best")) || 0
@@ -53,7 +57,7 @@ function SequenceMemory() {
 
     for (let i = 0; i < seq.length; i++) {
       setActiveIndex(seq[i]);
-      soundEffects.tile.activate(seq[i]);
+      soundEffects.tile.activate(seq[i], GRID_COLUMNS);
       await sleep(baseDelay);
       setActiveIndex(null);
       await sleep(180);
@@ -65,6 +69,7 @@ function SequenceMemory() {
 
   const startGame = async () => {
     soundEffects.game.start();
+    setIsPersonalBest(false);
     const first = getRandomIndex();
 
     const newSeq = [first];
@@ -92,7 +97,7 @@ function SequenceMemory() {
 
     const step = nextInput.length - 1;
 
-    soundEffects.tile.activate(index);
+    soundEffects.tile.activate(index, GRID_COLUMNS);
 
     // WRONG
     if (nextInput[step] !== sequence[step]) {
@@ -100,12 +105,14 @@ function SequenceMemory() {
       setPhase("failed");
 
       saveBest(level);
-      submitScore("sequenceMemory", level, "max");
+      const submission = submitScore("sequenceMemory", level, "max");
+      setIsPersonalBest(submission.isNewBest);
 
-      showToast("Wrong sequence!");
+      showToast("Wrong sequence!", "error");
       return;
     }
 
+    soundEffects.game.correct();
     // CORRECT FULL SEQUENCE
     if (nextInput.length === sequence.length) {
       const nextLevel = level + 1;
@@ -121,34 +128,25 @@ function SequenceMemory() {
     }
   };
 
-  const resetGame = () => {
-    setSequence([]);
-    setUserInput([]);
-    setActiveIndex(null);
-    setLevel(0);
-    setPhase("idle");
-  };
-
   return (
     <div className={styles.page}>
+      {phase === "failed" ? (
+        <GameResults
+          gameKey="sequenceMemory"
+          score={level}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* TOP */}
-        <div className={styles.top}>
-          <div>
-            <span>Level</span>
-            <h3>{level}</h3>
-          </div>
-
-          <div>
-            <span>Best</span>
-            <h3>{best}</h3>
-          </div>
-
-          <div>
-            <span>Status</span>
-            <h3>{phase}</h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Level", value: level },
+            { label: "Best", value: best },
+            { label: "Status", value: phase },
+          ]}
+        />
 
         {/* IDLE */}
         {phase === "idle" && (
@@ -164,18 +162,6 @@ function SequenceMemory() {
           </div>
         )}
 
-        {/* FAILED */}
-        {phase === "failed" && (
-          <div className={styles.center}>
-            <h1>Game Over</h1>
-            <p>Your Level: {level}</p>
-
-            <button className={styles.button} onClick={resetGame}>
-              Play Again
-            </button>
-          </div>
-        )}
-
         {/* GRID */}
         {(phase === "showing" || phase === "input") && (
           <div className={styles.grid}>
@@ -186,7 +172,10 @@ function SequenceMemory() {
                 className={`${styles.tile} ${
                   activeIndex === i ? styles.active : ""
                 }`}
-              />
+              >
+                <span className={styles.tileFront} aria-hidden="true" />
+                <span className={styles.tileBack} aria-hidden="true" />
+              </button>
             ))}
           </div>
         )}
@@ -198,6 +187,7 @@ function SequenceMemory() {
           </p>
         )}
       </div>
+      )}
     </div>
   );
 }
