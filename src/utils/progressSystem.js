@@ -10,7 +10,7 @@ export const getProgress = () => {
   };
 };
 
-// 🔥 XP SYSTEM (WITH STREAK MULTIPLIER)
+// XP system with a streak multiplier.
 export const addXP = (baseXP) => {
   const data = getProgress();
 
@@ -39,10 +39,12 @@ export const addXP = (baseXP) => {
   localStorage.setItem(STREAK_KEY, streak);
   localStorage.setItem(LAST_PLAY_KEY, today);
 
-  return { xp, streak, gained: finalXP };
+  const progress = { xp, streak, gained: finalXP };
+  window.dispatchEvent(new CustomEvent("brainforge:progress", { detail: progress }));
+  return progress;
 };
 
-// 🔥 LEVEL SYSTEM (EXPONENTIAL)
+// Exponential level system.
 export const getLevel = (xp) => {
   return Math.floor(0.1 * Math.sqrt(xp));
 };
