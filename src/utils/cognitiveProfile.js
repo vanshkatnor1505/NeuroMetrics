@@ -31,6 +31,9 @@ const normalize = (gameKey, value) => {
   }
 };
 
+export const getScorePercentileEstimate = (gameKey, value) =>
+  clamp(Math.round(normalize(gameKey, value)), 1, 99);
+
 const avg = (values) => {
   const valid = values.filter((v) => v > 0);
   if (!valid.length) return 0;
@@ -38,12 +41,12 @@ const avg = (values) => {
 };
 
 export const COGNITIVE_AXES = [
-  { key: "reaction", label: "Reaction", color: "#00f5ff" },
-  { key: "speed", label: "Speed", color: "#7a5cff" },
-  { key: "precision", label: "Precision", color: "#ff6bcb" },
-  { key: "memory", label: "Memory", color: "#5b8cff" },
-  { key: "verbal", label: "Verbal", color: "#ffd54a" },
-  { key: "spatial", label: "Spatial", color: "#4ade80" },
+  { key: "reaction", label: "Reaction", color: "#5b7cff" },
+  { key: "speed", label: "Speed", color: "#5b7cff" },
+  { key: "precision", label: "Precision", color: "#5b7cff" },
+  { key: "memory", label: "Memory", color: "#5b7cff" },
+  { key: "verbal", label: "Verbal", color: "#5b7cff" },
+  { key: "spatial", label: "Spatial", color: "#5b7cff" },
 ];
 
 export const getCognitiveProfile = (scores = {}) => {
