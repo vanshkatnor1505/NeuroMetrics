@@ -1,3 +1,5 @@
+import { Crosshair, Keyboard, Lightning } from "@phosphor-icons/react";
+
 const reactionTargets = [300, 270, 250, 230, 210];
 const typingTargets = [35, 45, 55, 65, 80];
 const aimTargets = [15, 22, 28, 35, 45];
@@ -20,7 +22,8 @@ export const getDailyChallenge = () => {
 
     return {
       game: "reaction",
-      title: "⚡ Reaction Challenge",
+      title: "Reaction Challenge",
+      icon: Lightning,
       description: `Get under ${target} ms`,
       target,
     };
@@ -32,7 +35,8 @@ export const getDailyChallenge = () => {
 
     return {
       game: "typing",
-      title: "⌨️ Typing Challenge",
+      title: "Typing Challenge",
+      icon: Keyboard,
       description: `Reach ${target} WPM`,
       target,
     };
@@ -42,7 +46,8 @@ export const getDailyChallenge = () => {
 
   return {
     game: "aim",
-    title: "🎯 Aim Challenge",
+    title: "Aim Challenge",
+    icon: Crosshair,
     description: `Score ${target}+ hits`,
     target,
   };
