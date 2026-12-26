@@ -1,7 +1,6 @@
 import { GAMES } from "./gameConfig";
 import { checkAchievements } from "./achievements";
 import { getProgress } from "./progressSystem";
-import { playSound } from "./settingsStorage";
 
 const STORAGE_KEY = "brainforge_scores";
 const STATS_KEY = "brainforge_stats";
@@ -109,7 +108,6 @@ export const submitScore = (game, value, options = {}) => {
   if (isNewBest) {
     scores[game] = value;
     saveScores(scores);
-    playSound("success");
   }
 
   saveStats(stats);
@@ -119,7 +117,6 @@ export const submitScore = (game, value, options = {}) => {
   const progress = getProgress();
   const newAchievements = checkAchievements(stats, scores, progress);
   for (const achievement of newAchievements) {
-    playSound("achievement");
     emit("achievement", achievement);
   }
 
