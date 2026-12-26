@@ -4,6 +4,8 @@ import { useToast } from "../../components/Toast/useToast";
 import { addXP } from "../../utils/progressSystem";
 import { submitScore } from "../../utils/scoreStorage";
 import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 const BASE_SIZE = 4;
 
@@ -21,6 +23,7 @@ function VisualMemory() {
   const [phase, setPhase] = useState("idle"); // idle | show | input | fail
   const [level, setLevel] = useState(1);
   const [gridSize, setGridSize] = useState(BASE_SIZE);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
 
   const [pattern, setPattern] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -39,15 +42,14 @@ function VisualMemory() {
     return () => clearTimeout(timeoutRef.current);
   }, []);
 
-  // ✅ UPDATED: now also updates global leaderboard
+  // Also update the global leaderboard.
   const saveBest = (val) => {
     if (val > best) {
       localStorage.setItem("visual_memory_best", val);
       setBest(val);
     }
 
-    // 🔥 GLOBAL SCORE SAVE
-    submitScore("visualMemory", val, "max");
+    return submitScore("visualMemory", val, "max");
   };
 
   const flashPattern = async (cells) => {
@@ -56,7 +58,7 @@ function VisualMemory() {
 
     for (let i = 0; i < cells.length; i++) {
       setActiveFlash([cells[i]]);
-      soundEffects.tile.activate(cells[i]);
+      soundEffects.tile.activate(cells[i], gridSize);
 
       await new Promise((res) => {
         timeoutRef.current = setTimeout(
@@ -80,7 +82,6 @@ function VisualMemory() {
   };
 
   const startRound = async (lvl = 1) => {
-    soundEffects.game.start();
     const size = lvl < 5 ? 4 : lvl < 10 ? 5 : 6;
 
     const count = Math.min(
@@ -98,6 +99,8 @@ function VisualMemory() {
   };
 
   const startGame = async () => {
+    soundEffects.game.start();
+    setIsPersonalBest(false);
     setLevel(1);
     await startRound(1);
   };
@@ -110,7 +113,7 @@ function VisualMemory() {
     const next = [...selected, index];
     setSelected(next);
 
-    soundEffects.tile.activate(index);
+    soundEffects.tile.activate(index, gridSize);
 
     const isCorrect = pattern.includes(index);
 
@@ -118,12 +121,14 @@ function VisualMemory() {
       soundEffects.game.fail();
       setPhase("fail");
 
-      saveBest(level);
+      const submission = saveBest(level);
+      setIsPersonalBest(submission.isNewBest);
 
-      showToast("Wrong Tile!");
+      showToast("Wrong Tile!", "error");
       return;
     }
 
+    soundEffects.game.correct();
     if (next.length === pattern.length) {
       const nextLevel = level + 1;
 
@@ -139,35 +144,24 @@ function VisualMemory() {
     }
   };
 
-  const resetGame = () => {
-    setLevel(1);
-    setPattern([]);
-    setSelected([]);
-    setActiveFlash([]);
-    setPhase("idle");
-  };
-
   return (
     <div className={styles.page}>
+      {phase === "fail" ? (
+        <GameResults
+          gameKey="visualMemory"
+          score={level}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
-        <div className={styles.top}>
-          <div>
-            <span>Level</span>
-            <h3>{level}</h3>
-          </div>
-
-          <div>
-            <span>Best</span>
-            <h3>{best}</h3>
-          </div>
-
-          <div>
-            <span>Grid</span>
-            <h3>
-              {gridSize}x{gridSize}
-            </h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Level", value: level },
+            { label: "Best", value: best },
+            { label: "Grid", value: `${gridSize} × ${gridSize}` },
+          ]}
+        />
 
         {phase === "idle" && (
           <div className={styles.center}>
@@ -182,21 +176,6 @@ function VisualMemory() {
               onClick={startGame}
             >
               Start Game
-            </button>
-          </div>
-        )}
-
-        {phase === "fail" && (
-          <div className={styles.center}>
-            <h1>Game Over</h1>
-
-            <p>Your Level: {level}</p>
-
-            <button
-              className={styles.button}
-              onClick={resetGame}
-            >
-              Play Again
             </button>
           </div>
         )}
@@ -223,7 +202,10 @@ function VisualMemory() {
                     ? styles.selected
                     : ""
                 }`}
-              />
+              >
+                <span className={styles.tileFront} aria-hidden="true" />
+                <span className={styles.tileBack} aria-hidden="true" />
+              </button>
             ))}
           </div>
         )}
@@ -234,6 +216,7 @@ function VisualMemory() {
           </p>
         )}
       </div>
+      )}
     </div>
   );
 }
