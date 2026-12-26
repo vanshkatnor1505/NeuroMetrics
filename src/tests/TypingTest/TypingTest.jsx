@@ -7,6 +7,9 @@ import {
 } from "../../utils/dailyChallenge";
 import { addXP } from "../../utils/progressSystem";
 import { useToast } from "../../components/Toast/useToast";
+import { useSoundEffects } from "../../utils/soundEffects";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 const paragraphs = {
   easy: [
@@ -45,7 +48,9 @@ function TypingTest() {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [timeLeft, setTimeLeft] = useState(30);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
   const { showToast } = useToast();
+  const soundEffects = useSoundEffects();
 
   const text = useMemo(() => {
     const pool = paragraphs[difficulty];
@@ -61,6 +66,7 @@ function TypingTest() {
     setInput("");
     setStarted(false);
     setFinished(false);
+    setIsPersonalBest(false);
     setTimeLeft(30);
     setSeed((prev) => prev + 1);
 
@@ -118,6 +124,7 @@ function TypingTest() {
     const value = e.target.value;
 
     if (!started) {
+      soundEffects.game.start();
       setStarted(true);
       startTimeRef.current = performance.now();
     }
@@ -149,7 +156,9 @@ function TypingTest() {
     if (submittedRef.current) return;
     submittedRef.current = true;
 
-    submitScore("typingWpm", wpm, { accuracy });
+    const submission = submitScore("typingWpm", wpm, { accuracy });
+    setIsPersonalBest(submission.isNewBest);
+    if (!submission.isNewBest) soundEffects.game.complete();
 
     const xp = xpMap[difficulty];
     addXP(xp);
@@ -162,7 +171,7 @@ function TypingTest() {
     } else {
       showToast(`Typing Score Saved! +${xp} XP`);
     }
-  }, [finished, started, wpm, accuracy, difficulty, showToast]);
+  }, [finished, started, wpm, accuracy, difficulty, showToast, soundEffects]);
 
   const renderText = () => {
     return text.split("").map((char, i) => {
@@ -185,6 +194,14 @@ function TypingTest() {
 
   return (
     <div className={styles.page}>
+      {finished ? (
+        <GameResults
+          gameKey="typingWpm"
+          score={wpm}
+          isPersonalBest={isPersonalBest}
+          onRetry={resetGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* DIFFICULTY */}
         <div className={styles.levels}>
@@ -200,22 +217,13 @@ function TypingTest() {
         </div>
 
         {/* TOP STATS */}
-        <div className={styles.top}>
-          <div>
-            <span>Time</span>
-            <h3>{timeLeft}s</h3>
-          </div>
-
-          <div>
-            <span>WPM</span>
-            <h3>{started ? wpm : 0}</h3>
-          </div>
-
-          <div>
-            <span>Accuracy</span>
-            <h3>{accuracy}%</h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Time", value: `${timeLeft}s` },
+            { label: "Score", value: started ? `${wpm} WPM` : "0 WPM" },
+            { label: "Accuracy", value: `${accuracy}%` },
+          ]}
+        />
 
         <h1 className={styles.title}>Typing Test</h1>
 
@@ -240,12 +248,8 @@ function TypingTest() {
           autoCapitalize="off"
         />
 
-        {finished && (
-          <button className={styles.button} onClick={resetGame}>
-            Play Again
-          </button>
-        )}
       </div>
+      )}
     </div>
   );
 }
