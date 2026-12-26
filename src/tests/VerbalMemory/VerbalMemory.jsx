@@ -4,6 +4,9 @@ import { useToast } from "../../components/Toast/useToast";
 import { addXP } from "../../utils/progressSystem";
 import { submitScore } from "../../utils/scoreStorage";
 import { useSoundEffects } from "../../utils/soundEffects";
+import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
+import GameHud from "../../components/GameHud/GameHud";
+import GameResults from "../../components/GameResults/GameResults";
 
 const WORD_POOL = [
   "planet","river","forest","shadow","window",
@@ -21,6 +24,7 @@ function VerbalMemory() {
   const [phase, setPhase] = useState("idle"); // idle | playing | over
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
 
   const [best, setBest] = useState(
     Number(localStorage.getItem("verbal_memory_best")) || 0
@@ -67,6 +71,7 @@ function VerbalMemory() {
 
   const startGame = () => {
     soundEffects.game.start();
+    setIsPersonalBest(false);
     setScore(0);
     setLives(3);
     setSeenWords([]);
@@ -80,7 +85,8 @@ function VerbalMemory() {
 
   const endGame = () => {
     saveBest(score);
-    submitScore("verbalMemory", score, "max");
+    const submission = submitScore("verbalMemory", score, "max");
+    setIsPersonalBest(submission.isNewBest);
     setPhase("over");
   };
 
@@ -120,7 +126,7 @@ function VerbalMemory() {
       const nextLives = lives - 1;
       setLives(nextLives);
 
-      showToast("Wrong!");
+      showToast("Wrong!", "error");
 
       registerWord(currentWord);
 
@@ -152,24 +158,23 @@ function VerbalMemory() {
 
   return (
     <div className={styles.page}>
+      {phase === "over" ? (
+        <GameResults
+          gameKey="verbalMemory"
+          score={score}
+          isPersonalBest={isPersonalBest}
+          onRetry={startGame}
+        />
+      ) : (
       <div className={styles.card}>
         {/* TOP */}
-        <div className={styles.top}>
-          <div>
-            <span>Score</span>
-            <h3>{score}</h3>
-          </div>
-
-          <div>
-            <span>Lives</span>
-            <h3>{lives}</h3>
-          </div>
-
-          <div>
-            <span>Best</span>
-            <h3>{best}</h3>
-          </div>
-        </div>
+        <GameHud
+          metrics={[
+            { label: "Score", value: score },
+            { label: "Lives", value: lives },
+            { label: "Best", value: best },
+          ]}
+        />
 
         {/* IDLE */}
         {phase === "idle" && (
@@ -190,7 +195,10 @@ function VerbalMemory() {
           <div className={styles.center}>
             <h1 className={styles.word}>{currentWord}</h1>
 
-            <p>← Seen | New →</p>
+            <p>
+              <ArrowLeft weight="light" aria-hidden="true" /> Seen | New{" "}
+              <ArrowRight weight="light" aria-hidden="true" />
+            </p>
 
             <div className={styles.actions}>
               <button
@@ -210,19 +218,8 @@ function VerbalMemory() {
           </div>
         )}
 
-        {/* GAME OVER */}
-        {phase === "over" && (
-          <div className={styles.center}>
-            <h1>Game Over</h1>
-
-            <p>Your Score: {score}</p>
-
-            <button className={styles.button} onClick={startGame}>
-              Play Again
-            </button>
-          </div>
-        )}
       </div>
+      )}
     </div>
   );
 }
