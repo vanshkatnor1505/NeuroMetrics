@@ -1,365 +1,161 @@
-import { useRef, useCallback } from "react";
-import { useSound } from "../hooks/useSound";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { Howl, Howler } from "howler";
 import { getSettings } from "./settingsStorage";
 
-/**
- * Professional Low-Profile Sound FX Manager
- *
- * Designed for:
- * - Mobile-friendly audio
- * - Softer UX sounds
- * - Reduced listener fatigue
- * - Premium casual-game feel
- * - Better long-session comfort
- */
+const UI_VOLUME = 0.4;
+const GAME_VOLUME = 0.6;
+const MAX_STREAK = 5;
 
-const SOUND_COOLDOWNS = {
-  click: 70,
-  hover: 35,
-  success: 250,
-  error: 350,
-  warning: 220,
-  correct: 100,
-  incorrect: 220,
-  tick: 50,
+const SOUND_SPRITE = {
+  buttonClick: [0, 100],
+  gameStart: [140, 148],
+  uiSuccess: [328, 290],
+  uiError: [658, 165],
+  gameCorrect: [862, 320],
+  gameWrong: [1222, 340],
+  countdownTick: [1602, 23],
+  noteC: [1665, 240],
+  noteD: [1945, 240],
+  noteE: [2225, 240],
+  noteG: [2505, 240],
+  noteA: [2785, 240],
+  countdownGo: [3065, 280],
+  levelUp: [3385, 474],
+  personalBest: [3899, 720],
 };
 
+let sprite;
+
+if (typeof window !== "undefined") {
+  window.addEventListener("brainforge:settings", (event) => {
+    Howler.volume(event.detail.masterVolume);
+  });
+}
+
+const getSoundSprite = () => {
+  if (!sprite) {
+    sprite = new Howl({
+      src: ["/audio/neuro-sfx.wav"],
+      format: ["wav"],
+      sprite: SOUND_SPRITE,
+      onloaderror: (_id, error) => {
+        console.error("Failed to load the sound sprite:", error);
+      },
+      onplayerror: (_id, error) => {
+        console.error("Failed to play a sound sprite segment:", error);
+      },
+    });
+  }
+  return sprite;
+};
+
+const pitchForStreak = (streak) => 2 ** (streak / 12);
+
 export const useSoundEffects = () => {
-  const { playBeep, playPattern } = useSound();
+  const streakRef = useRef(0);
+  const timeoutIdsRef = useRef(new Set());
 
-  const soundTimestamps = useRef({});
+  const play = useCallback((name, category, options = {}) => {
+    const settings = getSettings();
+    const enabled = category === "ui"
+      ? settings.uiSoundsEnabled
+      : settings.gameSoundsEnabled;
 
-  /**
-   * Prevent overlap spam
-   */
-  const canPlay = useCallback((key) => {
-    if (!getSettings().soundEnabled) return false;
+    if (!enabled) return;
 
-    const now = performance.now();
-    const lastPlayed = soundTimestamps.current[key] || 0;
-    const cooldown = SOUND_COOLDOWNS[key] || 0;
+    Howler.volume(settings.masterVolume);
 
-    if (now - lastPlayed < cooldown) {
-      return false;
+    const sound = getSoundSprite();
+    const id = sound.play(name);
+    sound.volume(category === "ui" ? UI_VOLUME : GAME_VOLUME, id);
+
+    if (options.rate !== undefined) sound.rate(options.rate, id);
+    if (options.pan !== undefined && Howler.usingWebAudio) {
+      sound.stereo(options.pan, id);
     }
-
-    soundTimestamps.current[key] = now;
-
-    return true;
   }, []);
 
-  /**
-   * Tiny pitch variation
-   * Makes sounds feel less robotic
-   */
-  const humanizeFrequency = (freq, variation = 4) => {
-    return freq + (Math.random() * variation * 2 - variation);
-  };
+  const playCountdown = useCallback((count = 3) => {
+    const delay = 250;
+    const tickCount = Math.max(0, Math.floor(count));
 
-  /**
-   * Safe beep helper
-   */
-  const safeBeep = (
-    key,
-    frequency,
-    duration,
-    volume = 0.02,
-    variation = 3,
-  ) => {
-    if (!canPlay(key)) return;
+    for (let index = 0; index < tickCount; index += 1) {
+      const timeoutId = window.setTimeout(() => {
+        timeoutIdsRef.current.delete(timeoutId);
+        play("countdownTick", "game");
+      }, index * delay);
+      timeoutIdsRef.current.add(timeoutId);
+    }
 
-    playBeep(
-      humanizeFrequency(frequency, variation),
-      duration,
-      volume,
-    );
-  };
+    const goTimeoutId = window.setTimeout(() => {
+      timeoutIdsRef.current.delete(goTimeoutId);
+      play("countdownGo", "game");
+    }, tickCount * delay);
+    timeoutIdsRef.current.add(goTimeoutId);
+  }, [play]);
 
-  /**
-   * Melody helper
-   */
-  const playMelody = (key, notes, volume = 0.035) => {
-    if (!canPlay(key)) return;
+  useEffect(() => () => {
+    timeoutIdsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+    timeoutIdsRef.current.clear();
+  }, []);
 
-    playPattern(
-      notes.map((note) => ({
-        ...note,
-        frequency: note.frequency
-          ? humanizeFrequency(note.frequency, 2)
-          : undefined,
-      })),
-      volume,
-    );
-  };
-
-  return {
-    /**
-     * -------------------------
-     * UI SOUNDS
-     * -------------------------
-     */
+  return useMemo(() => ({
     ui: {
-      click: () => {
-        safeBeep("click", 520, 35, 0.01);
-      },
-
-      hover: () => {
-        safeBeep("hover", 650, 18, 0.004);
-      },
-
-      success: () => {
-        playMelody(
-          "success",
-          [
-            { frequency: 440, duration: 60 },
-            { frequency: 554, duration: 70 },
-            { frequency: 659, duration: 100 },
-          ],
-          0.03,
-        );
-      },
-
-      error: () => {
-        playMelody(
-          "error",
-          [
-            { frequency: 280, duration: 80 },
-            { frequency: 220, duration: 140 },
-          ],
-          0.03,
-        );
-      },
-
-      warning: () => {
-        playMelody(
-          "warning",
-          [
-            { frequency: 520, duration: 70, gap: 30 },
-            { frequency: 520, duration: 70 },
-          ],
-          0.025,
-        );
-      },
+      click: () => play("buttonClick", "ui"),
+      success: () => play("uiSuccess", "ui"),
+      error: () => play("uiError", "ui"),
+      warning: () => play("uiError", "ui"),
     },
-
-    /**
-     * -------------------------
-     * GAMEPLAY SOUNDS
-     * -------------------------
-     */
     game: {
       start: () => {
-        playPattern(
-          [
-            { frequency: 330, duration: 70 },
-            { frequency: 440, duration: 90 },
-            { frequency: 554, duration: 120 },
-          ],
-          0.035,
-        );
+        streakRef.current = 0;
+        play("gameStart", "game");
       },
-
       correct: () => {
-        playMelody(
-          "correct",
-          [
-            { frequency: 523, duration: 55 },
-            { frequency: 659, duration: 70 },
-            { frequency: 784, duration: 90 },
-          ],
-          0.035,
-        );
+        const rate = pitchForStreak(streakRef.current);
+        streakRef.current = Math.min(streakRef.current + 1, MAX_STREAK);
+        play("gameCorrect", "game", { rate });
       },
-
       incorrect: () => {
-        playMelody(
-          "incorrect",
-          [
-            { frequency: 320, duration: 80 },
-            { frequency: 250, duration: 150 },
-          ],
-          0.035,
-        );
+        streakRef.current = 0;
+        play("gameWrong", "game");
       },
-
-      levelUp: () => {
-        playPattern(
-          [
-            { frequency: 440, duration: 70 },
-            { frequency: 554, duration: 80 },
-            { frequency: 659, duration: 90 },
-            { frequency: 784, duration: 140 },
-          ],
-          0.04,
-        );
-      },
-
-      combo: () => {
-        playPattern(
-          [
-            { frequency: 659, duration: 45 },
-            { frequency: 784, duration: 60 },
-            { frequency: 880, duration: 80 },
-          ],
-          0.03,
-        );
-      },
-
-      countdown: (count = 3) => {
-        for (let i = 0; i < count; i++) {
-          setTimeout(() => {
-            playBeep(
-              500 + i * 50,
-              70,
-              0.008,
-            );
-          }, i * 220);
-        }
-      },
-
-      complete: () => {
-        playPattern(
-          [
-            { frequency: 523, duration: 100 },
-            { frequency: 659, duration: 120 },
-            { frequency: 784, duration: 160 },
-          ],
-          0.03,
-        );
-      },
-
+      levelUp: () => play("levelUp", "game"),
+      combo: () => play("gameCorrect", "game"),
+      countdown: playCountdown,
+      complete: () => play("uiSuccess", "game"),
       fail: () => {
-        playPattern(
-          [
-            { frequency: 280, duration: 90 },
-            { frequency: 240, duration: 110 },
-            { frequency: 196, duration: 180 },
-          ],
-          0.035,
-        );
+        streakRef.current = 0;
+        play("gameWrong", "game");
       },
     },
-
-    /**
-     * -------------------------
-     * ACHIEVEMENTS
-     * -------------------------
-     */
     achievement: {
-      unlock: () => {
-        playPattern(
-          [
-            { frequency: 440, duration: 70 },
-            { frequency: 554, duration: 80 },
-            { frequency: 659, duration: 90 },
-            { frequency: 784, duration: 160 },
-          ],
-          0.035,
-        );
-      },
-
-      personalBest: () => {
-        playPattern(
-          [
-            { frequency: 659, duration: 70 },
-            { frequency: 784, duration: 80 },
-            { frequency: 880, duration: 120 },
-          ],
-          0.04,
-        );
-      },
-
-      dailyChallenge: () => {
-        playPattern(
-          [
-            { frequency: 523, duration: 80 },
-            { frequency: 659, duration: 90 },
-            { frequency: 784, duration: 100 },
-            { frequency: 988, duration: 180 },
-          ],
-          0.04,
-        );
-      },
-
-      streak: () => {
-        playPattern(
-          [
-            { frequency: 440, duration: 40 },
-            { frequency: 554, duration: 50 },
-            { frequency: 659, duration: 70 },
-          ],
-          0.03,
-        );
-      },
+      unlock: () => play("levelUp", "game"),
+      personalBest: () => play("personalBest", "game"),
+      dailyChallenge: () => play("levelUp", "game"),
+      streak: () => play("levelUp", "game"),
     },
-
-    /**
-     * -------------------------
-     * TILE / MEMORY SOUNDS
-     * -------------------------
-     */
     tile: {
-      activate: (index) => {
-        const scale = [392, 440, 523, 587, 659, 698];
+      activate: (index, columns = 4) => {
+        const notes = ["noteC", "noteD", "noteE", "noteG", "noteA"];
+        const tileIndex = Math.max(0, Math.floor(index));
+        const columnCount = Math.max(1, Math.floor(columns));
+        const column = tileIndex % columnCount;
+        const pan = columnCount > 1 ? (column / (columnCount - 1)) * 2 - 1 : 0;
 
-        safeBeep(
-          `tile-${index}`,
-          scale[index % scale.length],
-          75,
-          0.008,
-          2,
-        );
+        play(notes[tileIndex % notes.length], "game", {
+          rate: pitchForStreak(streakRef.current),
+          pan,
+        });
       },
-
-      clear: () => {
-        safeBeep(
-          "tile-clear",
-          784,
-          60,
-          0.012,
-          2,
-        );
-      },
+      clear: () => play("gameCorrect", "game"),
     },
-
-    /**
-     * -------------------------
-     * TIMER SOUNDS
-     * -------------------------
-     */
     timer: {
-      tick: () => {
-        safeBeep(
-          "tick",
-          700,
-          16,
-          0.003,
-          1,
-        );
-      },
-
-      warning: () => {
-        playPattern(
-          [
-            { frequency: 554, duration: 50, gap: 20 },
-            { frequency: 554, duration: 50, gap: 20 },
-            { frequency: 440, duration: 90 },
-          ],
-          0.03,
-        );
-      },
-
-      finalSecond: () => {
-        playPattern(
-          [
-            { frequency: 784, duration: 60 },
-            { frequency: 659, duration: 80 },
-          ],
-          0.035,
-        );
-      },
+      tick: () => play("countdownTick", "game"),
+      warning: () => play("gameWrong", "game"),
+      finalSecond: () => play("countdownGo", "game"),
     },
-  };
+  }), [play, playCountdown]);
 };
 
 export default useSoundEffects;
